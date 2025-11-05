@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>練習問題 - 通信規格 学習サイト</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Noto Sans JP"', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      body {
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #f8fafc; /* bg-slate-50 */
+      }
+    </style>
+</head>
+<body class="text-gray-800">
+    <div class="container mx-auto p-4 md:p-8 max-w-3xl">
+        
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-900">練習問題 (30問)</h1>
+            <p class="text-gray-600 mt-2">各問題のボタンをクリックすると解答と解説が表示されます。</p>
+        </header>
+
+        <main id="practice-container">
+            <!-- 問題はJSによってここに動的に挿入されます -->
+        </main>
+
+        <footer class="mt-12 text-center">
+            <a href="index.html" class="text-blue-600 hover:text-blue-800 hover:underline font-medium">
+                &larr; トップページに戻る
+            </a>
+        </footer>
+
+    </div>
+
+    <script>
+        // 【練習問題データ】
+        const questions = [
+          {
+            "questionNumber": 1,
+            "questionType": "multiple_choice",
+            "question": "GE-PONの略称「Gigabit Ethernet Passive Optical Network」の「Passive」が意味するものとして、最も適切なものはどれですか？",
+            "answerOptions": [
+              {"text": "通信速度が利用状況に応じて受動的に変化すること"},
+              {"text": "特別な電源装置を使わず、光の力だけで信号を伝送する仕組みのこと"},
+              {"text": "利用者が情報を受動的に受け取ることしかできない規格であること"},
+              {"text": "複数のユーザーで回線を共有する（分け合う）こと"}
+            ],
+            "correctAnswer": "特別な電源装置を使わず、光の力だけで信号を伝送する仕組みのこと",
+            "hint": "コスト削減やシステムのシンプル化に関連する特徴です。"
+          },
+          {
+            "questionNumber": 2,
+            "questionType": "multiple_choice",
+            "question": "通信会社の施設などに設置され、インターネットの情報を光信号に変換して各家庭に分配する役割を持つ中心的な装置はどれですか？",
+            "answerOptions": [
+                {"text": "ONU (Optical Network Unit)"},
+                {"text": "OLT (Optical Line Terminal)"},
+                {"text": "UTP (Unshielded Twisted Pair)"},
+                {"text": "LLID (Logical Link ID)"}
+            ],
+            "correctAnswer": "OLT (Optical Line Terminal)",
+            "hint": "光回線通信システムの「配電所」や「放送室」に例えられる装置です。"
+          },
+          {
+            "questionNumber": 3,
+            "questionType": "multiple_choice",
+            "question": "各家庭に設置され、通信会社から送られてくる光信号を、PCやルーターが使用する電気信号（インターネット信号）に変換する装置はどれですか？",
+            "answerOptions": [
+              {"text": "OLT (Optical Line Terminal)"},
+              {"text": "ONU (Optical Network Unit)"},
+              {"text": "UTP (Unshielded Twisted Pair)"},
+              {"text": "LLID (Logical Link ID)"}
+            ],
+            "correctAnswer": "ONU (Optical Network Unit)",
+            "hint": "家の中でインターネットを使うための「通訳」のような役割を持つ機器です。"
+          },
+          {
+            "questionNumber": 4,
+            "questionType": "multiple_choice",
+            "question": "GE-PONにおいて、ONUが自分宛のフレームかどうかを判断するために用いられる、イーサネットフレームのプリアンブルに収容された16ビットの識別子はどれですか？",
+            "answerOptions": [
+                {"text": "MACアドレス"},
+                {"text": "IPアドレス"},
+                {"text": "LLID (Logical Link ID)"},
+                {"text": "OLT-ID"}
+            ],
+            "correctAnswer": "LLID (Logical Link ID)",
+            "hint": "演習問題の答えにもなっていた、GE-PON固有の識別子です。"
+          },
+          {
+            "questionNumber": 5,
+            "questionType": "multiple_choice",
+            "question": "1本の光ファイバーを複数の家で共有しているGE-PONにおいて、ONUが自分宛以外のデータ（フレーム）を無視し、自分宛のものだけを受信することを何といいますか？",
+            "answerOptions": [
+              {"text": "信号変換"},
+              {"text": "取捨選択"},
+              {"text": "ノイズ除去"},
+              {"text": "クロストーク低減"}
+            ],
+            "correctAnswer": "取捨選択",
+            "hint": "マンションの郵便受けの例えで説明されていました。"
+          },
+          {
+            "questionNumber": 6,
+            "questionType": "multiple_choice",
+            "question": "コンピュータやスマートフォンなどのネットワーク機器に割り当てられる、世界中で重複しない48ビットの固有番号は何と呼ばれますか？",
+            "answerOptions": [
+                {"text": "LLID"},
+                {"text": "MACアドレス"},
+                {"text": "IPアドレス"},
+                {"text": "ONU-ID"}
+            ],
+            "correctAnswer": "MACアドレス",
+            "hint": "製造メーカー番号（前半24ビット）と製品固有番号（後半24ビット）で構成されます。"
+          },
+          {
+            "questionNumber": 7,
+            "questionType": "multiple_choice",
+            "question": "イーサネットフレームの先頭部分にあり、「もうすぐデータが来ますよ」という準備信号の役割を持ち、送受信のタイミングを合わせるために使われるのはどれですか？",
+            "answerOptions": [
+              {"text": "LLID"},
+              {"text": "MACアドレス"},
+              {"text": "Preamble (プリアンブル)"},
+              {"text": "OLT"}
+            ],
+            "correctAnswer": "Preamble (プリアンブル)",
+            "hint": "運動会の「よーい、ドン！」の「よーい」に例えられる部分です。"
+          },
+          {
+            "questionNumber": 8,
+            "questionType": "multiple_choice",
+            "question": "2本の電線をねじり合わせる（ツイストペア）主な理由として、適切なものはどれですか？",
+            "answerOptions": [
+                {"text": "ケーブルの強度を上げるため"},
+                {"text": "外部からのノイズの影響を減らすため"},
+                {"text": "通信速度を上げるため"},
+                {"text": "製造コストを下げるため"}
+            ],
+            "correctAnswer": "外部からのノイズの影響を減らすため",
+            "hint": "ノイズの打ち消し合いや、クロストークの低減に効果があります。"
+          },
+          {
+            "questionNumber": 9,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「1000BASE-T」で使用される伝送媒体（ケーブル）はどれですか？",
+            "answerOptions": [
+              {"text": "同軸ケーブル"},
+              {"text": "ツイストペアケーブル"},
+              {"text": "光ファイバケーブル (マルチモード)"},
+              {"text": "光ファイバケーブル (シングルモード)"}
+            ],
+            "correctAnswer": "ツイストペアケーブル",
+            "hint": "規格名の末尾が「T」や「TX」のものが使用するケーブルです。"
+          },
+          {
+            "questionNumber": 10,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「1000BASE-SX」で使用される伝送媒体（ケーブル）はどれですか？",
+            "answerOptions": [
+              {"text": "同軸ケーブル"},
+              {"text": "ツイストペアケーブル"},
+              {"text": "光ファイバケーブル"},
+              {"text": "無線"}
+            ],
+            "correctAnswer": "光ファイバケーブル",
+            "hint": "規格名の末尾が「T」や「数字」以外（例: SX, FX, SR）の場合に使われる媒体です。"
+          },
+          {
+            "questionNumber": 11,
+            "questionType": "multiple_choice",
+            "question": "金属箔などのシールドがないため、コストが安く取り扱いが簡単なツイストペアケーブルは何と呼ばれますか？",
+            "answerOptions": [
+                {"text": "STPケーブル"},
+                {"text": "UTPケーブル"},
+                {"text": "同軸ケーブル"},
+                {"text": "OLTケーブル"}
+            ],
+            "correctAnswer": "UTPケーブル",
+            "hint": "一般的なLANケーブルとして広く利用されています。「Unshielded」の略です。"
+          },
+          {
+            "questionNumber": 12,
+            "questionType": "multiple_choice",
+            "question": "OLT (Optical Line Terminal) の主な役割として、適切でないものはどれですか？",
+            "answerOptions": [
+              {"text": "インターネットの情報を光信号に変換する"},
+              {"text": "各家庭（ONU）への通信を管理・制御する"},
+              {"text": "各家庭で光信号を電気信号に変換する"},
+              {"text": "接続されている機器（ONU）を監視する"}
+            ],
+            "correctAnswer": "各家庭で光信号を電気信号に変換する",
+            "hint": "「各家庭で」行う処理は、OLTではなく別の装置の役割です。"
+          },
+          {
+            "questionNumber": 13,
+            "questionType": "multiple_choice",
+            "question": "GE-PONは「Gigabit Ethernet ( A ) Optical Network」の略ですが、( A ) に入る「Passive」が示す特徴として正しいものはどれですか？",
+            "answerOptions": [
+                {"text": "光の力だけで伝送するシンプルな仕組みであること"},
+                {"text": "非常に受動的で遅い通信であること"},
+                {"text": "利用者が能動的に設定変更できないこと"},
+                {"text": "電力を大量に消費すること"}
+            ],
+            "correctAnswer": "光の力だけで伝送するシンプルな仕組みであること",
+            "hint": "「受動的」という意味の英単語ですが、ここでは電源不要のシンプルな構成を指します。"
+          },
+          {
+            "questionNumber": 14,
+            "questionType": "multiple_choice",
+            "question": "MACアドレスの合計ビット数として正しいものはどれですか？",
+            "answerOptions": [
+              {"text": "16ビット"},
+              {"text": "24ビット"},
+              {"text": "32ビット"},
+              {"text": "48ビット"}
+            ],
+            "correctAnswer": "48ビット",
+            "hint": "前半24ビットと後半24ビットで構成される、世界中で一意の番号です。"
+          },
+          {
+            "questionNumber": 15,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格名の末尾が「数字」（例: 10BASE2）の場合、使用する伝送媒体は一般的に何ですか？",
+            "answerOptions": [
+              {"text": "ツイストペアケーブル"},
+              {"text": "光ファイバケーブル"},
+              {"text": "同軸ケーブル"},
+              {"text": "電話線"}
+            ],
+            "correctAnswer": "同軸ケーブル",
+            "hint": "比較的古い規格で使われていた、テレビのアンテナ線に似たケーブルです。"
+          },
+          {
+            "questionNumber": 16,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「1000BASE-T」で使われるツイストペアケーブルのカテゴリのうち、最低限必要なカテゴリはどれですか？",
+            "answerOptions": [
+                {"text": "カテゴリ3 (Cat3)"},
+                {"text": "カテゴリ5 (Cat5)"},
+                {"text": "カテゴリ5e (Cat5e) 以上"},
+                {"text": "カテゴリ8 (Cat8)"}
+            ],
+            "correctAnswer": "カテゴリ5e (Cat5e) 以上",
+            "hint": "カテゴリ5の改良版で、最大1Gbpsに対応します。"
+          },
+          {
+            "questionNumber": 17,
+            "questionType": "multiple_choice",
+            "question": "ツイストペアケーブルが2本の電線を「ねじる」主な理由として、最も適切なものはどれですか？",
+            "answerOptions": [
+              {"text": "ケーブルを細く束ねやすくするため"},
+              {"text": "製造コストを削減するため"},
+              {"text": "外部からのノイズの影響を減らすため"},
+              {"text": "通信速度を物理的に上げるため"}
+            ],
+            "correctAnswer": "外部からのノイズの影響を減らすため",
+            "hint": "ノイズの打ち消し合いや、クロストークの低減に効果があります。"
+          },
+          {
+            "questionNumber": 18,
+            "questionType": "multiple_choice",
+            "question": "各ペアを金属箔などでシールドし、ノイズの影響をさらに低減できるようにしたツイストペアケーブルは何と呼ばれますか？",
+            "answerOptions": [
+                {"text": "UTPケーブル"},
+                {"text": "STPケーブル"},
+                {"text": "同軸ケーブル"},
+                {"text": "光ファイバケーブル"}
+            ],
+            "correctAnswer": "STPケーブル",
+            "hint": "ノイズが激しい工場などの環境に適しています。「Shielded」の略です。"
+          },
+          {
+            "questionNumber": 19,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「10GBASE-T」が要求するツイストペアケーブルのカテゴリとして、適切なものはどれですか？",
+            "answerOptions": [
+              {"text": "カテゴリ5 (Cat5)"},
+              {"text": "カテゴリ5e (Cat5e)"},
+              {"text": "カテゴリ6A (Cat6A) 以上"},
+              {"text": "カテゴリ3 (Cat3)"}
+            ],
+            "correctAnswer": "カテゴリ6A (Cat6A) 以上",
+            "hint": "10Gbpsの高速通信に対応するため、高い周波数（500MHz）をサポートするカテゴリが必要です。"
+          },
+          {
+            "questionNumber": 20,
+            "questionType": "multiple_choice",
+            "question": "ONU (Optical Network Unit) は、一般的にどこに設置されますか？",
+            "answerOptions": [
+                {"text": "通信会社の局舎"},
+                {"text": "各家庭やオフィス"},
+                {"text": "電柱の上"},
+                {"text": "海底"}
+            ],
+            "correctAnswer": "各家庭やオフィス",
+            "hint": "通信会社の施設ではなく、利用者の近くに置かれる終端装置です。"
+          },
+          {
+            "questionNumber": 21,
+            "questionType": "multiple_choice",
+            "question": "イーサネットフレームの説明として、最も適切なものはどれですか？",
+            "answerOptions": [
+              {"text": "光信号を電気信号に変換するための物理的な装置。"},
+              {"text": "通信の準備信号として使われる特定のビットパターン。"},
+              {"text": "データを小包のようにパッケージ化し、宛先などの情報を付加したもの。"},
+              {"text": "ノイズを除去するために使われるケーブルの被覆。"}
+            ],
+            "correctAnswer": "データを小包のようにパッケージ化し、宛先などの情報を付加したもの。",
+            "hint": "「デジタルの封筒」という例えで説明されていました。"
+          },
+          {
+            "questionNumber": 22,
+            "questionType": "multiple_choice",
+            "question": "MACアドレスの前半24ビットは、何を識別するための番号ですか？",
+            "answerOptions": [
+                {"text": "製品の固有番号"},
+                {"text": "製造メーカー"},
+                {"text": "国コード"},
+                {"text": "利用者のID"}
+            ],
+            "correctAnswer": "製造メーカー",
+            "hint": "後半24ビットが製品固有の番号です。"
+          },
+          {
+            "questionNumber": 23,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「10BASE-T」の伝送速度はどれですか？",
+            "answerOptions": [
+              {"text": "10 Mbps"},
+              {"text": "100 Mbps"},
+              {"text": "1 Gbps"},
+              {"text": "10 Gbps"}
+            ],
+            "correctAnswer": "10 Mbps",
+            "hint": "規格名の先頭にある「10」が伝送速度を表しています。"
+          },
+          {
+            "questionNumber": 24,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「100BASE-FX」で使用される伝送媒体はどれですか？",
+            "answerOptions": [
+                {"text": "ツイストペアケーブル"},
+                {"text": "同軸ケーブル"},
+                {"text": "光ファイバケーブル"},
+                {"text": "電話線"}
+            ],
+            "correctAnswer": "光ファイバケーブル",
+            "hint": "末尾が「FX」や「SX」の規格が使用する媒体です。"
+          },
+          {
+            "questionNumber": 25,
+            "questionType": "multiple_choice",
+            "question": "ツイストペアケーブルのカテゴリに関する記述として、正しいものはどれですか？",
+            "answerOptions": [
+              {"text": "カテゴリの数字が小さいほど、高速な通信に対応できる。"},
+              {"text": "カテゴリ8 (Cat8) は、カテゴリ7 (Cat7) よりも伝送速度が遅い。"},
+              {"text": "カテゴリ6 (Cat6) は、最大1Gbps（条件により10Gbps）の通信に対応する。"},
+              {"text": "カテゴリ5 (Cat5) は、現在最も広く使用されている規格である。"}
+            ],
+            "correctAnswer": "カテゴリ6 (Cat6) は、最大1Gbps（条件により10Gbps）の通信に対応する。",
+            "hint": "数字が大きいほど高性能（高速・高周波数）になります。現在はCat5eやCat6が広く使われています。"
+          },
+          {
+            "questionNumber": 26,
+            "questionType": "multiple_choice",
+            "question": "OLTは1台で最大32軒や64軒など、多くの家庭の（）と接続できます。",
+            "answerOptions": [
+                {"text": "PC"},
+                {"text": "スマートフォン"},
+                {"text": "ONU"},
+                {"text": "ルーター"}
+            ],
+            "correctAnswer": "ONU",
+            "hint": "各家庭に設置される終端装置と接続します。"
+          },
+          {
+            "questionNumber": 27,
+            "questionType": "multiple_choice",
+            "question": "ONUが光信号を変換した後の「電気信号」とは、具体的に何を指していますか？",
+            "answerOptions": [
+              {"text": "家庭用の電力（コンセントの電気）"},
+              {"text": "PCやWi-Fiルーターが理解できるインターネットのデータ信号"},
+              {"text": "電話機で使われる音声信号"},
+              {"text": "テレビで使われる映像信号"}
+            ],
+            "correctAnswer": "PCやWi-Fiルーターが理解できるインターネットのデータ信号",
+            "hint": "ONUは「通訳」の役割を果たし、光の世界のデータをデジタルの世界のデータに変換します。"
+          },
+          {
+            "questionNumber": 28,
+            "questionType": "multiple_choice",
+            "question": "複数のツイストペアケーブルが束ねられている場合、隣り合ったケーブル同士で信号が干渉することを何といいますか？",
+            "answerOptions": [
+                {"text": "ノイズ"},
+                {"text": "プリアンブル"},
+                {"text": "クロストーク"},
+                {"text": "シールド"}
+            ],
+            "correctAnswer": "クロストーク",
+            "hint": "電線をねじり合わせることで、この現象を低減できます。"
+          },
+          {
+            "questionNumber": 29,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「40GBASE-T」が使用する伝送媒体はどれですか？",
+            "answerOptions": [
+              {"text": "同軸ケーブル"},
+              {"text": "ツイストペアケーブル (CAT8)"},
+              {"text": "光ファイバー (マルチモード)"},
+              {"text": "ツイストペアケーブル (CAT5e)"}
+            ],
+            "correctAnswer": "ツイストペアケーブル (CAT8)",
+            "hint": "末尾が「T」なのでツイストペアケーブルですが、40Gbpsという超高速に対応する最高カテゴリが必要です。"
+          },
+          {
+            "questionNumber": 30,
+            "questionType": "multiple_choice",
+            "question": "GE-PONで使われるLLIDのビット数はどれですか？",
+            "answerOptions": [
+                {"text": "8ビット"},
+                {"text": "16ビット"},
+                {"text": "32ビット"},
+                {"text": "48ビット"}
+            ],
+            "correctAnswer": "16ビット",
+            "hint": "MACアドレス（48ビット）よりもずっと短い識別子です。"
+          }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('practice-container');
+
+            questions.forEach((q, index) => {
+                const questionIndex = index + 1;
+                const answerId = `answer-${questionIndex}`;
+
+                // 選択肢のHTMLを生成
+                let optionsHtml = q.answerOptions.map((option, i) => {
+                    const optionId = `q${questionIndex}-o${i}`;
+                    return `
+                        <label for="${optionId}" class="block p-3 rounded-md border border-gray-300 hover:bg-gray-100 transition duration-150">
+                            <input type="radio" id="${optionId}" name="q${questionIndex}" class="mr-3" disabled> ${option.text}
+                        </label>
+                    `;
+                }).join('');
+
+                // 問題全体のHTML
+                const questionHtml = `
+                    <div class="bg-white p-6 rounded-lg shadow-md mb-6">
+                        <p class="font-bold text-lg mb-4">問題 ${q.questionNumber}: ${q.question}</p>
+                        <div class="space-y-3 mb-4">
+                            ${optionsHtml}
+                        </div>
+                        
+                        <button class="toggle-answer bg-blue-600 text-white font-medium py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300" data-target="${answerId}">
+                            解答・解説を表示
+                        </button>
+                        
+                        <div id="${answerId}" class="hidden mt-4 p-4 bg-gray-100 rounded-lg border border-gray-200">
+                            <p class="font-bold text-green-700">正解: ${q.correctAnswer}</p>
+                            <p class="mt-2 text-gray-700"><strong>解説:</strong> ${q.hint}</p>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML += questionHtml;
+            });
+
+            // 解答・解説のトグル機能
+            container.addEventListener('click', (event) => {
+                if (event.target.classList.contains('toggle-answer')) {
+                    const button = event.target;
+                    const targetId = button.dataset.target;
+                    const answerDiv = document.getElementById(targetId);
+
+                    if (answerDiv.classList.contains('hidden')) {
+                        answerDiv.classList.remove('hidden');
+                        button.textContent = '解答・解説を隠す';
+                        button.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                        button.classList.add('bg-gray-600', 'hover:bg-gray-700');
+                    } else {
+                        answerDiv.classList.add('hidden');
+                        button.textContent = '解答・解説を表示';
+                        button.classList.remove('bg-gray-600', 'hover:bg-gray-700');
+                        button.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

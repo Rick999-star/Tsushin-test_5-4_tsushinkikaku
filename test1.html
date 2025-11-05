@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>実力テスト 第1回 - 通信規格 学習サイト</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Noto Sans JP"', 'sans-serif'],
+            },
+          },
+        },
+      }
+    </script>
+    <style>
+      body {
+        font-family: 'Noto Sans JP', sans-serif;
+        background-color: #f8fafc; /* bg-slate-50 */
+      }
+    </style>
+</head>
+<body class="text-gray-800">
+    <div class="container mx-auto p-4 md:p-8 max-w-3xl">
+        
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-900">実力テスト 第1回 (20問)</h1>
+            <p class="text-gray-600 mt-2">すべての問題に解答した後、「採点する」ボタンを押してください。</p>
+        </header>
+
+        <!-- スコア表示エリア -->
+        <div id="score-display" class="hidden mb-8 p-6 bg-blue-100 border border-blue-300 rounded-lg text-center">
+            <p class="text-3xl font-bold text-blue-800"></p>
+        </div>
+
+        <main id="test-container">
+            <!-- 問題はJSによってここに動的に挿入されます -->
+        </main>
+
+        <div class="mt-12 text-center">
+            <button id="submit-test" class="bg-green-600 text-white font-bold text-xl py-3 px-10 rounded-lg shadow-lg hover:bg-green-700 transition duration-300">
+                採点する
+            </button>
+        </div>
+
+        <footer class="mt-12 text-center">
+            <a href="index.html" class="text-blue-600 hover:text-blue-800 hover:underline font-medium">
+                &larr; トップページに戻る
+            </a>
+        </footer>
+
+    </div>
+
+    <script>
+        // 【実力テスト第1回データ】
+        const questions = [
+          {
+            "questionNumber": 1,
+            "questionType": "multiple_choice",
+            "question": "GE-PON (Gigabit Ethernet Passive Optical Network) の説明として、最も適切なものはどれですか？",
+            "answerOptions": [
+              {"text": "無線LANを使ってギガビット級の通信を実現する技術。"},
+              {"text": "光ファイバーケーブルを使い、電源不要（Passive）な分岐装置で高速通信を実現する技術。"},
+              {"text": "従来の電話線を使ってギガビット級の通信を実現する技術。"},
+              {"text": "各家庭に専用の光ファイバーを敷設し、1対1で通信する技術。"}
+            ],
+            "correctAnswer": "光ファイバーケーブルを使い、電源不要（Passive）な分岐装置で高速通信を実現する技術。"
+          },
+          {
+            "questionNumber": 2,
+            "questionType": "fill_in_the_blank",
+            "question": "OLT (Optical Line Terminal) は、光回線網において（）側の施設に設置される中心装置です。",
+            "keywords": ["通信会社", "事業者", "局舎"]
+          },
+          {
+            "questionNumber": 3,
+            "questionType": "multiple_choice",
+            "question": "ONU (Optical Network Unit) の最も基本的な役割はどれですか？",
+            "answerOptions": [
+              {"text": "光信号の増幅"},
+              {"text": "光信号と電気信号の相互変換"},
+              {"text": "Wi-Fi電波の送信"},
+              {"text": "インターネット回線の契約管理"}
+            ],
+            "correctAnswer": "光信号と電気信号の相互変換"
+          },
+          {
+            "questionNumber": 4,
+            "questionType": "fill_in_the_blank",
+            "question": "GE-PONでは、OLTからONUへの下り信号は放送形式で全ONUに届くため、各ONUは（）と呼ばれる識別子を見て、自分宛のフレームか判断します。",
+            "keywords": ["LLID", "Logical Link ID"]
+          },
+          {
+            "questionNumber": 5,
+            "questionType": "multiple_choice",
+            "question": "イーサネットフレームのPreamble（プリアンブル）の主な役割はどれですか？",
+            "answerOptions": [
+              {"text": "送信元コンピュータを識別すること"},
+              {"text": "データの受信準備とタイミング同期の合図を送ること"},
+              {"text": "データが改ざんされていないか確認すること"},
+              {"text": "データの宛先コンピュータを指定すること"}
+            ],
+            "correctAnswer": "データの受信準備とタイミング同期の合図を送ること"
+          },
+          {
+            "questionNumber": 6,
+            "questionType": "fill_in_the_blank",
+            "question": "ネットワーク機器の「住所」とも例えられる、48ビットの固有識別子は（）アドレスです。",
+            "keywords": ["MAC", "MACアドレス"]
+          },
+          {
+            "questionNumber": 7,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「10BASE2」が使用する伝送媒体はどれですか？",
+            "answerOptions": [
+              {"text": "同軸ケーブル"},
+              {"text": "ツイストペアケーブル"},
+              {"text": "光ファイバケーブル"},
+              {"text": "無線"}
+            ],
+            "correctAnswer": "同軸ケーブル"
+          },
+          {
+            "questionNumber": 8,
+            "questionType": "fill_in_the_blank",
+            "question": "イーサネット規格「10BASE-T」や「100BASE-TX」の末尾にある「T」や「TX」が示す伝送媒体は（）ケーブルです。",
+            "keywords": ["ツイストペア", "ツイストペアケーブル"]
+          },
+          {
+            "questionNumber": 9,
+            "questionType": "multiple_choice",
+            "question": "ツイストペアケーブルにおいて、シールド（遮蔽）が施されておらず、一般的によく使われるタイプはどれですか？",
+            "answerOptions": [
+              {"text": "STP (Shielded Twisted Pair)"},
+              {"text": "UTP (Unshielded Twisted Pair)"},
+              {"text": "OLT (Optical Line Terminal)"},
+              {"text": "ONU (Optical Network Unit)"}
+            ],
+            "correctAnswer": "UTP (Unshielded Twisted Pair)"
+          },
+          {
+            "questionNumber": 10,
+            "questionType": "fill_in_the_blank",
+            "question": "ツイストペアケーブルのカテゴリで、最大1Gbpsの速度に対応し、一般家庭やオフィスで広く利用されているのは「カテゴリ（）」です。",
+            "keywords": ["5e", "5E"]
+          },
+          {
+            "questionNumber": 11,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「1000BASE-T」の伝送速度はどれですか？",
+            "answerOptions": [
+              {"text": "100 Mbps"},
+              {"text": "1 Gbps"},
+              {"text": "10 Gbps"},
+              {"text": "10 Mbps"}
+            ],
+            "correctAnswer": "1 Gbps"
+          },
+          {
+            "questionNumber": 12,
+            "questionType": "fill_in_the_blank",
+            "question": "イーサネット規格「10GBASE-SR」や「1000BASE-SX」の末尾にある「S」は、短距離（Short）用の（）ファイバー（マルチモード）を意味します。",
+            "keywords": ["光", "光ファイバ", "光ファイバー"]
+          },
+          {
+            "questionNumber": 13,
+            "questionType": "multiple_choice",
+            "question": "ツイストペアケーブルが電線を「ねじる」ことで得られる効果として、適切でないものはどれですか？",
+            "answerOptions": [
+              {"text": "外部からのノイズの打ち消し合い"},
+              {"text": "隣接ケーブルとの信号干渉（クロストーク）の低減"},
+              {"text": "伝送距離の大幅な延長（数km単位）"},
+              {"text": "信号へのノイズの影響を小さくする"}
+            ],
+            "correctAnswer": "伝送距離の大幅な延長（数km単位）"
+          },
+          {
+            "questionNumber": 14,
+            "questionType": "fill_in_the_blank",
+            "question": "データ（手紙）を入れ、宛先や差出人（MACアドレスなど）の情報を付けた「デジタルの封筒」に例えられるものを（）といいます。",
+            "keywords": ["イーサネットフレーム", "フレーム"]
+          },
+          {
+            "questionNumber": 15,
+            "questionType": "multiple_choice",
+            "question": "MACアドレスは、前半24ビットの「製造メーカー番号」と、後半24ビットの「何」で構成されていますか？",
+            "answerOptions": [
+              {"text": "製品の固有番号"},
+              {"text": "利用者の識別番号"},
+              {"text": "ネットワークの識別番号"},
+              {"text": "国や地域コード"}
+            ],
+            "correctAnswer": "製品の固有番号"
+          },
+          {
+            "questionNumber": 16,
+            "questionType": "fill_in_the_blank",
+            "question": "イーサネット規格で最新のものの一つ「カテゴリ8 (Cat8)」は、最大（）Gbpsの伝送速度に対応します。",
+            "keywords": ["40", "40Gbps"]
+          },
+          {
+            "questionNumber": 17,
+            "questionType": "multiple_choice",
+            "question": "「100BASE-FX」という規格が示す伝送媒体はどれですか？",
+            "answerOptions": [
+              {"text": "ツイストペアケーブル"},
+              {"text": "同軸ケーブル"},
+              {"text": "光ファイバー"},
+              {"text": "電話線"}
+            ],
+            "correctAnswer": "光ファイバー"
+          },
+          {
+            "questionNumber": 18,
+            "questionType": "fill_in_the_blank",
+            "question": "ONUは、LEDランプで（）を表示する機能を持っています。",
+            "keywords": ["通信状態", "状態"]
+          },
+          {
+            "questionNumber": 19,
+            "questionType": "multiple_choice",
+            "question": "イーサネット規格「10GBASE-T」が要求するケーブルカテゴリは「Cat6A」以上ですが、これはなぜですか？",
+            "answerOptions": [
+              {"text": "Cat6Aのケーブルが最も安価だから"},
+              {"text": "10Gbpsの高速通信を安定して行うため、高い周波数（500MHz）に対応する必要があるから"},
+              {"text": "Cat6Aが光ファイバーケーブルの一種だから"},
+              {"text": "Cat6A以外のケーブルでは接続コネクタの形状が合わないから"}
+            ],
+            "correctAnswer": "10Gbpsの高速通信を安定して行うため、高い周波数（500MHz）に対応する必要があるから"
+          },
+          {
+            "questionNumber": 20,
+            "questionType": "fill_in_the_blank",
+            "question": "LLIDは、GE-PONにおいて（）を識別するための16ビットの識別子です。",
+            "keywords": ["ONU", "Optical Network Unit"]
+          }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('test-container');
+            
+            // 問題を描画
+            questions.forEach((q, index) => {
+                const questionIndex = index + 1;
+                const questionId = `q${questionIndex}`;
+                
+                let inputHtml = '';
+                if (q.questionType === 'multiple_choice') {
+                    // 4択問題
+                    inputHtml = q.answerOptions.map((option, i) => {
+                        const optionId = `${questionId}-o${i}`;
+                        return `
+                            <label for="${optionId}" class="block p-3 rounded-md border border-gray-300 hover:bg-gray-100 transition duration-150 cursor-pointer">
+                                <input type="radio" id="${optionId}" name="${questionId}" value="${option.text}" class="mr-3"> ${option.text}
+                            </label>
+                        `;
+                    }).join('');
+                } else {
+                    // 記入式問題
+                    inputHtml = `
+                        <input type="text" id="${questionId}" name="${questionId}" class="border border-gray-300 rounded-md w-full p-3 focus:border-blue-500 focus:ring-blue-500" placeholder="解答を入力してください">
+                    `;
+                }
+
+                const questionHtml = `
+                    <div id="container-${questionId}" class="bg-white p-6 rounded-lg shadow-md mb-6 border-2 border-transparent transition-all duration-300">
+                        <p class="font-bold text-lg mb-4">問題 ${q.questionNumber}: ${q.question}</p>
+                        <div class="space-y-3">
+                            ${inputHtml}
+                        </div>
+                        <!-- 解答表示エリア -->
+                        <div id="result-${questionId}" class="hidden mt-4 p-4 bg-gray-100 rounded-lg border border-gray-200"></div>
+                    </div>
+                `;
+                
+                container.innerHTML += questionHtml;
+            });
+
+            // 採点ボタンのロジック
+            const submitButton = document.getElementById('submit-test');
+            submitButton.addEventListener('click', () => {
+                let score = 0;
+                
+                questions.forEach((q, index) => {
+                    const questionIndex = index + 1;
+                    const questionId = `q${questionIndex}`;
+                    const containerDiv = document.getElementById(`container-${questionId}`);
+                    const resultDiv = document.getElementById(`result-${questionId}`);
+                    let isCorrect = false;
+
+                    if (q.questionType === 'multiple_choice') {
+                        // 4択の採点
+                        const selectedOption = document.querySelector(`input[name="${questionId}"]:checked`);
+                        if (selectedOption && selectedOption.value === q.correctAnswer) {
+                            isCorrect = true;
+                        }
+                        resultDiv.innerHTML = `<p class="font-bold">正解: ${q.correctAnswer}</p>`;
+
+                    } else {
+                        // 記入式の採点
+                        const userInput = document.getElementById(questionId).value.toLowerCase().trim();
+                        if (userInput) {
+                            isCorrect = q.keywords.some(keyword => userInput.includes(keyword.toLowerCase()));
+                        }
+                        resultDiv.innerHTML = `<p class="font-bold">正解キーワード: ${q.keywords.join(', ')}</p>`;
+                    }
+
+                    // 結果の表示
+                    resultDiv.classList.remove('hidden');
+                    containerDiv.classList.remove('border-transparent', 'border-green-500', 'border-red-500');
+                    if (isCorrect) {
+                        score++;
+                        containerDiv.classList.add('border-green-500');
+                        resultDiv.classList.add('bg-green-50', 'border-green-200');
+                    } else {
+                        containerDiv.classList.add('border-red-500');
+                        resultDiv.classList.add('bg-red-50', 'border-red-200');
+                    }
+                });
+
+                // スコア表示
+                const scoreDisplay = document.getElementById('score-display');
+                scoreDisplay.querySelector('p').textContent = `あなたのスコア: ${score} / ${questions.length} 点`;
+                scoreDisplay.classList.remove('hidden');
+                
+                // ページトップにスクロール
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                // ボタンを無効化
+                submitButton.disabled = true;
+                submitButton.textContent = '採点済み';
+                submitButton.classList.remove('bg-green-600', 'hover:bg-green-700');
+                submitButton.classList.add('bg-gray-400', 'cursor-not-allowed');
+            });
+        });
+    </script>
+</body>
+</html>
